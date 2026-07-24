@@ -43,9 +43,16 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        
         body {
             font-family: 'Outfit', sans-serif;
             background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
         }
         
         /* Fade-in animation */
@@ -69,7 +76,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen m-0 p-0">
 
     <!-- Header Navigation Tailwind -->
     <header x-data="{ open: false }" class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white">
@@ -92,7 +99,7 @@
                         <i class="bi bi-house-door"></i> Beranda & Katalog
                     </a>
                     <a href="{{ route('rentals.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->routeIs('rentals.*') ? 'bg-blue-600/20 text-blue-400 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }}">
-                        <i class="bi bi-receipt"></i> Semua History
+                        <i class="bi bi-receipt"></i> Semua Transaksi
                     </a>
 
                     <!-- @auth
@@ -118,7 +125,7 @@
         <!-- Mobile Navigation Menu -->
         <div x-show="open" x-transition class="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-2">
             <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800">Beranda & Katalog</a>
-            <a href="{{ route('rentals.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800">Transaksi Saya</a>
+            <a href="{{ route('rentals.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-300 hover:bg-slate-800">Semua Transaksi</a>
             @auth
                 <a href="{{ route('admin.cars.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-blue-400 hover:bg-slate-800">Dashboard Admin</a>
             @else
@@ -127,31 +134,33 @@
         </div>
     </header>
 
-    <!-- Alerts Container Tailwind -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 w-full">
-        @if(session('success'))
-            <div class="p-4 mb-4 text-sm text-emerald-800 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 shadow-sm" role="alert">
-                <i class="bi bi-check-circle-fill text-emerald-600 text-xl"></i>
-                <div class="font-medium">{{ session('success') }}</div>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="p-4 mb-4 text-sm text-rose-800 rounded-2xl bg-rose-50 border border-rose-200 shadow-sm" role="alert">
-                <div class="flex items-center gap-2 font-bold mb-1">
-                    <i class="bi bi-exclamation-triangle-fill text-rose-600 text-lg"></i> Terjadi Kesalahan Input:
-                </div>
-                <ul class="list-disc list-inside space-y-1 text-rose-700 pl-2">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-    </div>
-
     <!-- Main Content -->
     <main class="flex-grow">
+        <!-- Alerts Container (Inside main, will show over hero if needed) -->
+        @if(session('success') || $errors->any())
+            <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-full max-w-2xl px-4">
+                @if(session('success'))
+                    <div class="p-4 mb-4 text-sm text-emerald-800 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 shadow-xl" role="alert">
+                        <i class="bi bi-check-circle-fill text-emerald-600 text-xl"></i>
+                        <div class="font-medium">{{ session('success') }}</div>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="p-4 mb-4 text-sm text-rose-800 rounded-2xl bg-rose-50 border border-rose-200 shadow-xl" role="alert">
+                        <div class="flex items-center gap-2 font-bold mb-1">
+                            <i class="bi bi-exclamation-triangle-fill text-rose-600 text-lg"></i> Terjadi Kesalahan Input:
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 text-rose-700 pl-2">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+        @endif
+        
         @yield('content')
     </main>
 
